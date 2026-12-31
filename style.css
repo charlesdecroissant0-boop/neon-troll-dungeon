@@ -1,0 +1,231 @@
+/* Neon Troll Dungeon - Retro 8-bit Styles */
+:root {
+  --bg: #0a0a0f;
+  --bg-secondary: #1a1a24;
+  --fg: #e0e0ff;
+  --muted: #666688;
+  --accent: #00ffea;
+  --accent-secondary: #ff00ff;
+  --danger: #ff3366;
+  --wall: #333355;
+  --floor: #111122;
+  --player: #00ffea;
+  --enemy: #ff3366;
+  --goal: #ffdd00;
+  --trap: #ff6633;
+}
+
+/* 8-bit font effect */
+@font-face {
+  font-family: 'PressStart2P';
+  src: local('Press Start 2P'), url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Press Start 2P', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* Title screen */
+#menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+  z-index: 100;
+}
+
+#menu h1 {
+  font-size: 2.5rem;
+  background: linear-gradient(45deg, var(--accent), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1rem;
+  text-shadow: none;
+}
+
+#menu p {
+  color: var(--muted);
+  margin-bottom: 2rem;
+  font-size: 1rem;
+}
+
+#menu button {
+  font-family: 'Press Start 2P', sans-serif;
+  font-size: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+  color: var(--bg);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+#menu button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(0, 255, 234, 0.4);
+}
+
+/* Game UI */
+#game-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+#ui {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+#score, #level, #high-score {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+#high-score {
+  color: var(--accent);
+  text-shadow: 0 0 4px var(--accent);
+}
+
+#score {
+  color: var(--fg);
+}
+
+/* Control buttons */
+.control-btn {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: var(--bg-secondary);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-family: 'Press Start 2P', sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.control-btn:active {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* D-pad */
+#touch-dpad {
+  position: absolute;
+  bottom: 2rem;
+  left: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  grid-template-rows: repeat(3, 40px);
+  gap: 2px;
+  z-index: 10;
+}
+
+#touch-dpad .btn {
+  background: var(--bg-secondary);
+  border: 2px solid var(--muted);
+  color: var(--muted);
+}
+
+#touch-dpad .btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+#touch-dpad .btn.up.active { grid-row: span 2; }
+#touch-dpad .btn.down.active { grid-row: span 2; }
+#touch-dpad .btn.left.active { grid-column: span 2; }
+#touch-dpad .btn.right.active { grid-column: span 2; }
+
+/* Buttons */
+.start-btn, .pause-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.65rem;
+}
+
+/* Screens */
+.screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 10, 15, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 50;
+}
+
+.screen.active {
+  display: flex;
+}
+
+#game-over-screen h1,
+#level-complete-screen h1 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+#final-score {
+  color: var(--accent);
+}
+
+#bonus-score {
+  color: var(--goal);
+}
+
+/* Responsive */
+@media (max-width: 400px) {
+  #touch-dpad {
+    bottom: 1rem;
+    left: 1rem;
+  }
+  
+  .control-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 0.6rem;
+  }
+}

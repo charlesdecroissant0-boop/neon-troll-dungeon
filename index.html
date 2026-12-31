@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Troll Dungeon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="ui">
+      <div id="score">Score: 0</div>
+      <div id="level">Level: 1</div>
+      <div id="high-score">High Score: 0</div>
+      <button id="start-btn" class="hidden">Start</button>
+      <button id="pause-btn" class="hidden">Pause</button>
+    </div>
+    <div id="menu" class="screen">
+      <h1>Neon Troll Dungeon</h1>
+      <p>Retro 8-bit arcade adventure</p>
+      <button id="play-btn">Play</button>
+    </div>
+    <div id="pause-screen" class="screen">
+      <h1>Paused</h1>
+      <button id="resume-btn">Resume</button>
+      <button id="menu-btn">Menu</button>
+    </div>
+    <div id="game-over-screen" class="screen">
+      <h1>Game Over</h1>
+      <p>Final Score: <span id="final-score">0</span></p>
+      <button id="restart-btn">Restart</button>
+      <button id="main-menu-btn">Main Menu</button>
+    </div>
+    <div id="level-complete-screen" class="screen">
+      <h1>Level Complete!</h1>
+      <p>Bonus: <span id="bonus-score">0</span></p>
+      <button id="next-level-btn">Next Level</button>
+    </div>
+    <div id="touch-dpad">
+      <div class="control-btn up" id="dpad-up">↑</div>
+      <div class="control-btn left" id="dpad-left">←</div>
+      <div class="control-btn right" id="dpad-right">→</div>
+      <div class="control-btn down" id="dpad-down">↓</div>
+    </div>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>
