@@ -338,117 +338,61 @@ class Game {
         window.addEventListener('keydown', (e) => this.handleKeyDown(e));
         window.addEventListener('keyup', (e) => this.handleKeyUp(e));
 
+        this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+        this.canvas.addEventListener('touchend', (e) => this.handleCanvasClick(e));
+
         this.loadLevel(0);
         this.lastTime = performance.now();
         requestAnimationFrame((time) => this.gameLoop(time.start = time));
     }
 
     setupTouchControls() {
-        const canvas = this.canvas;
-
-        const dpad = document.createElement('div');
-        dpad.id = 'touch-dpad';
-        dpad.style.position = 'absolute';
-        dpad.style.bottom = '2rem';
-        dpad.style.left = '1.5rem';
-        dpad.style.width = '120px';
-        dpad.style.height = '120px';
-        dpad.style.display = 'grid';
-        dpad.style.gridTemplateColumns = 'repeat(3, 40px)';
-        dpad.style.gridTemplateRows = 'repeat(3, 40px)';
-        dpad.style.gap = '2px';
-        dpad.style.zIndex = '100';
-        dpad.style.background = 'rgba(10, 10, 15, 0.8)';
-        dpad.style.border = '2px solid #666688';
-        dpad.style.borderRadius = '8px';
-
+        const dpad = document.getElementById('touch-dpad');
         const dpadButtons = {
-            up: document.createElement('div'),
-            down: document.createElement('div'),
-            left: document.createElement('div'),
-            right: document.createElement('div'),
-            center: document.createElement('div')
+            up: document.getElementById('dpad-up'),
+            down: document.getElementById('dpad-down'),
+            left: document.getElementById('dpad-left'),
+            right: document.getElementById('dpad-right')
         };
 
-        ['up', 'down', 'left', 'right', 'center'].forEach(id => {
-            const btn = dpadButtons[id];
-            btn.className = 'control-btn';
-            btn.textContent = id === 'center' ? 'OK' : id;
-            btn.style.alignSelf = 'stretch';
-            btn.style.justifySelf = 'stretch';
-            btn.style.display = 'flex';
-            btn.style.alignItems = 'center';
-            btn.style.justifyContent = 'center';
-            btn.style.color = '#666688';
-            btn.style.fontFamily = "'Press Start 2P', sans-serif";
-            btn.style.fontSize = '0.65rem';
+        if (!dpad || !dpadButtons.up) return;
 
-            dpad.appendChild(btn);
-        });
-
-        dpadButtons.up.style.gridRow = 'span 2';
-        dpadButtons.down.style.gridRow = 'span 2';
-        dpadButtons.left.style.gridColumn = 'span 2';
-        dpadButtons.right.style.gridColumn = 'span 2';
-
-        const positionButton = (btn, row, col, spanRow = 1, spanCol = 1) => {
-            btn.style.gridRow = `span ${spanRow}`;
-            btn.style.gridColumn = `span ${spanCol}`;
-        };
-
-        positionButton(dpadButtons.up, 1, 2);
-        positionButton(dpadButtons.down, 3, 2);
-        positionButton(dpadButtons.left, 2, 1);
-        positionButton(dpadButtons.right, 2, 3);
-        positionButton(dpadButtons.center, 2, 2);
-
-        canvas.parentElement.appendChild(dpad);
-
-        let touchX = 0;
-        let touchY = 0;
-
-        const handleTouchStart = (e) => {
-            e.preventDefault();
-            const touch = e.touches[0];
-            touchX = touch.clientX;
-            touchY = touch.clientY;
-
-            const dpadRect = dpad.getBoundingClientRect();
-            if (touchX >= dpadRect.left && touchX <= dpadRect.right &&
-                touchY >= dpadRect.top && touchY <= dpadRect.bottom) {
-                const centerX = dpadRect.left + 60;
-                const centerY = dpadRect.top + 60;
-                const dx = touchX - centerX;
-                const dy = touchY - centerY;
-
-                if (Math.abs(dx) > Math.abs(dy)) {
-                    if (dx < 0) this.touchDirections.left = true;
-                    else this.touchDirections.right = true;
-                } else {
-                    if (dy < 0) this.touchDirections.up = true;
-                    else this.touchDirections.down = true;
-                }
+        const setDirection = (dir, value) => {
+            this.touchDirections[dir] = value;
+            const btn = dpadButtons[dir];
+            if (btn) {
+                btn.classList.toggle('active', value);
             }
         };
 
-        const handleTouchMove = (e) => {
+        const handleTouchStart = (e, dir) => {
             e.preventDefault();
+            setDirection(dir, true);
         };
 
-        const handleTouchEnd = () => {
-            this.touchDirections = { up: false, down: false, left: false, right: false };
+        const handleTouchEnd = (e, dir) => {
+            e.preventDefault();
+            setDirection(dir, false);
         };
 
-        canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
-        canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
-        canvas.addEventListener('touchend', handleTouchEnd);
-        canvas.addEventListener('touchcancel', handleTouchEnd);
+        Object.keys(dpadButtons).forEach(dir => {
+            const btn = dpadButtons[dir];
+            if (!btn) return;
 
-        canvas.addEventListener('mousedown', (e) => {
-            if (e.target === canvas) {
+            btn.addEventListener('touchstart', (e) => handleTouchStart(e, dir), { passive: false });
+            btn.addEventListener('touchend', (e) => handleTouchEnd(e, dir), { passive: false });
+            btn.addEventListener('touchcancel', (e) => handleTouchEnd(e, dir), { passive: false });
+
+            btn.addEventListener('mousedown', (e) => handleTouchStart(e, dir));
+            btn.addEventListener('mouseup', (e) => handleTouchEnd(e, dir));
+            btn.addEventListener('mouseleave', (e) => handleTouchEnd(e, dir));
+        });
+
+        this.canvas.addEventListener('touchstart', (e) => {
+            if (e.target === this.canvas) {
                 this.touchDirections = { up: false, down: false, left: false, right: false };
             }
-        });
+        }, { passive: false });
     }
 
     resizeCanvas() {
@@ -482,6 +426,12 @@ class Game {
         if (e.code === 'ArrowDown' || e.code === 'KeyS') this.keys.down = false;
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.keys.left = false;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') this.keys.right = false;
+    }
+
+    handleCanvasClick(e) {
+        if (this.gameState === 'gameover' || this.gameState === 'victory') {
+            this.restart();
+        }
     }
 
     getInputDirection() {
@@ -542,9 +492,9 @@ class Game {
     }
 
     updateUI() {
-        document.getElementById('levelDisplay').textContent = `LEVEL ${this.currentLevelIndex + 1}`;
-        document.getElementById('scoreDisplay').textContent = `SCORE: ${this.player?.score || 0}`;
-        document.getElementById('livesDisplay').textContent = `LIVES: ${this.player?.lives || 3}`;
+        document.getElementById('level').textContent = `Level: ${this.currentLevelIndex + 1}`;
+        document.getElementById('score').textContent = `Score: ${this.player?.score || 0}`;
+        document.getElementById('high-score').textContent = `High Score: ${this.player?.score || 0}`;
     }
 
     checkCollisions() {
@@ -807,6 +757,19 @@ class Game {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const canvas = document.getElementById('gameCanvas');
-    new Game(canvas);
+    const canvas = document.getElementById('game-canvas');
+    const playBtn = document.getElementById('play-btn');
+    const menu = document.getElementById('menu');
+
+    let game = null;
+
+    playBtn.addEventListener('click', () => {
+        menu.classList.remove('active');
+        menu.style.display = 'none';
+        if (!game) {
+            game = new Game(canvas);
+        } else {
+            game.restart();
+        }
+    });
 });

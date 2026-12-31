@@ -154,25 +154,26 @@ body {
   grid-template-columns: repeat(3, 40px);
   grid-template-rows: repeat(3, 40px);
   gap: 2px;
-  z-index: 10;
+  z-index: 50;
+  pointer-events: auto;
 }
 
-#touch-dpad .btn {
+#touch-dpad .control-btn {
   background: var(--bg-secondary);
   border: 2px solid var(--muted);
   color: var(--muted);
 }
 
-#touch-dpad .btn.active {
+#touch-dpad .control-btn.active {
   background: var(--accent);
   color: var(--bg);
   border-color: var(--accent);
 }
 
-#touch-dpad .btn.up.active { grid-row: span 2; }
-#touch-dpad .btn.down.active { grid-row: span 2; }
-#touch-dpad .btn.left.active { grid-column: span 2; }
-#touch-dpad .btn.right.active { grid-column: span 2; }
+#touch-dpad .control-btn.up.active { grid-row: span 2; }
+#touch-dpad .control-btn.down.active { grid-row: span 2; }
+#touch-dpad .control-btn.left.active { grid-column: span 2; }
+#touch-dpad .control-btn.right.active { grid-column: span 2; }
 
 /* Buttons */
 .start-btn, .pause-btn {
@@ -195,11 +196,15 @@ body {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  z-index: 50;
+  z-index: 80;
 }
 
 .screen.active {
   display: flex;
+}
+
+#menu {
+  z-index: 100;
 }
 
 #game-over-screen h1,
